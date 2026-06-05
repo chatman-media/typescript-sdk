@@ -98,6 +98,19 @@ describe('UriTemplate', () => {
             expect(match).toEqual({ username: 'fred', postId: '123' });
         });
 
+        it('should match multi-variable expressions (comma-separated)', () => {
+            const template = new UriTemplate('/users/{userId,format}');
+            const match = template.match('/users/42,json');
+            expect(match).toEqual({ userId: '42', format: 'json' });
+        });
+
+        it('should round-trip expand and match for multi-variable expressions', () => {
+            const template = new UriTemplate('/users/{userId,format}');
+            const uri = template.expand({ userId: '42', format: 'json' });
+            expect(uri).toBe('/users/42,json');
+            expect(template.match(uri)).toEqual({ userId: '42', format: 'json' });
+        });
+
         it('should return null for non-matching URIs', () => {
             const template = new UriTemplate('/users/{username}');
             const match = template.match('/posts/123');

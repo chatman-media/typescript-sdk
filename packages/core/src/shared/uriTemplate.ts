@@ -222,6 +222,17 @@ export class UriTemplate {
             return patterns;
         }
 
+        // A multi-variable expression like {userId,format} expands to comma-joined
+        // values (see expandPart), so match the reverse as comma-separated capture
+        // groups — one per variable. Without this the expression collapses to a single
+        // group that cannot match the comma, so match() incorrectly returns null.
+        if (part.names.length > 1) {
+            return part.names.map((name, index) => ({
+                pattern: (index === 0 ? '' : ',') + '([^/,]+)',
+                name
+            }));
+        }
+
         let pattern: string;
         const name = part.name;
 
